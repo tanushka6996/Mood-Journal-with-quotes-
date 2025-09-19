@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daily Mood Journal</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background: linear-gradient(to right, #f7f7f7, #eaeaea);
+      transition: background 0.8s ease-in-out;
+      padding: 20px;
+      min-height: 100vh;
+    }
+
+    h1 {
+      color: #333;
+    }
+
+    select, button {
+      padding: 10px;
+      margin: 10px;
+      font-size: 16px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      cursor: pointer;
+    }
+
+    #quote {
+      margin-top: 20px;
+      font-style: italic;
+      color: #fff;
+      font-size: 18px;
+      background: rgba(0, 0, 0, 0.4);
+      padding: 10px;
+      border-radius: 8px;
+      display: inline-block;
+    }
+
+    #savedEntries {
+      margin-top: 30px;
+    }
+
+    .entry {
+      background: #fff;
+      padding: 10px;
+      border-radius: 8px;
+      margin: 5px auto;
+      width: 80%;
+      box-shadow: 0px 2px 5px rgba(0,0,0,0.1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .deleteBtn {
+      background: red;
+      color: white;
+      border: none;
+      padding: 5px 10px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🌸 Daily Mood Journal 🌸</h1>
+  <p>Select your mood for today:</p>
+
+  <select id="moodSelector" onchange="updateMoodTheme()">
+    <option value="">-- Choose Mood --</option>
+    <option value="happy">😊 Happy</option>
+    <option value="sad">😢 Sad</option>
+    <option value="tired">😴 Tired</option>
+    <option value="relaxed">🌿 Relaxed</option>
+    <option value="stressed">😖 Stressed</option>
+  </select>
+
+  <p id="quote"></p>
+
+  <button onclick="saveMood()">Save Mood</button>
+
+  <h2>Saved Moods</h2>
+  <div id="savedEntries"></div>
+
+  <script>
+    // Quotes for each mood
+    const quotes = {
+      happy: [
+        "Happiness is not something ready-made. It comes from your own actions.",
+        "The purpose of our lives is to be happy.",
+        "Happiness depends upon ourselves.",
+        "Smile, it’s free therapy.",
+        "Happiness is the best makeup.",
+        "Be happy for this moment. This moment is your life.",
+        "The key to being happy is knowing you have the power to choose what to accept and what to let go.",
+        "Happiness is contagious, spread it everywhere you go.",
+        "Count your age by friends, not years. Count your life by smiles, not tears.",
+        "Happiness radiates like the fragrance from a flower."
+      ],
+      sad: [
+        "Stars can't shine without darkness.",
+        "Tears come from the heart and not from the brain.",
+        "Every storm runs out of rain, just like every dark night turns into day.",
+        "Sadness flies away on the wings of time.",
+        "It's okay to feel sad. Feel it, but don’t dwell on it.",
+        "Behind every sweet smile, there is a bitter sadness.",
+        "Don't cry because it's over, smile because it happened.",
+        "Pain is inevitable. Suffering is optional.",
+        "Sometimes you have to accept that certain things will never go back to how they used to be.",
+        "Your feelings are valid, even if someone else doesn’t understand them."
+      ],
+      tired: [
+        "Take rest. A field that has rested gives a bountiful crop.",
+        "Rest is not idleness; it’s essential for growth.",
+        "A well-spent day brings happy sleep.",
+        "Relax, recharge, and reflect.",
+        "When you’re tired, learn to rest, not to quit.",
+        "Fatigue is the best pillow.",
+        "Sometimes doing nothing is the most productive thing.",
+        "Even machines need to recharge. So do you.",
+        "A good rest is half the journey.",
+        "Listen to your body; it knows when you need a break."
+      ],
+      relaxed: [
+        "Relaxation is the key to unlocking creativity.",
+        "Calm mind brings inner strength and self-confidence.",
+        "Sometimes the most productive thing you can do is relax.",
+        "Take a deep breath and let it go.",
+        "Peace begins with a smile.",
+        "Do more things that make you forget to check your phone.",
+        "Quiet the mind and the soul will speak.",
+        "Nothing is more important than your peace of mind.",
+        "Slow down and everything you are chasing will come around and catch you.",
+        "Stay calm, because peace is power."
+      ],
+      stressed: [
+        "You can't control everything. Sometimes you just need to relax and have faith.",
+        "Breathe. It’s just a bad day, not a bad life.",
+        "Don’t stress over things you can’t control.",
+        "Do your best and let go of the rest.",
+        "Stress is caused by being 'here' but wanting to be 'there'.",
+        "Take one step at a time and don’t rush the process.",
+        "Worrying won’t stop bad things from happening, it just stops you from enjoying the good.",
+        "Your calm mind is the ultimate weapon against challenges.",
+        "Relax, refresh, and refocus.",
+        "Peace begins where stress ends."
+      ]
+    };
+
+    // Mood background themes
+    const moodThemes = {
+      happy: "linear-gradient(to right, #f9d423, #ff4e50)",    // Yellow-Orange
+      sad: "linear-gradient(to right, #74ebd5, #ACB6E5)",       // Blue shades
+      tired: "linear-gradient(to right, #232526, #414345)",     // Dark purple-gray
+      relaxed: "linear-gradient(to right, #d4fc79, #96e6a1)",   // Green shades
+      stressed: "linear-gradient(to right, #ff512f, #dd2476)"   // Red shades
+    };
+
+    // Update theme and show a random quote
+    function updateMoodTheme() {
+      const mood = document.getElementById("moodSelector").value;
+      const quoteElement = document.getElementById("quote");
+
+      if (mood) {
+        // Change background theme
+        document.body.style.background = moodThemes[mood];
+
+        // Display random quote
+        const randomIndex = Math.floor(Math.random() * quotes[mood].length);
+        quoteElement.textContent = quotes[mood][randomIndex];
+      } else {
+        document.body.style.background = "linear-gradient(to right, #f7f7f7, #eaeaea)";
+        quoteElement.textContent = "";
+      }
+    }
+
+    // Save mood
+    function saveMood() {
+      const mood = document.getElementById("moodSelector").value;
+      const quote = document.getElementById("quote").textContent;
+
+      if (!mood) {
+        alert("Please select a mood before saving!");
+        return;
+      }
+
+      const savedMoods = JSON.parse(localStorage.getItem("moods")) || [];
+      savedMoods.push({ mood, quote, date: new Date().toLocaleString() });
+      localStorage.setItem("moods", JSON.stringify(savedMoods));
+      displaySavedMoods();
+    }
+
+    // Display saved moods
+    function displaySavedMoods() {
+      const savedEntries = document.getElementById("savedEntries");
+      savedEntries.innerHTML = "";
+
+      const savedMoods = JSON.parse(localStorage.getItem("moods")) || [];
+
+      savedMoods.forEach((entry, index) => {
+        const div = document.createElement("div");
+        div.classList.add("entry");
+        div.innerHTML = `
+          <span><strong>${entry.date}</strong> - Mood: ${entry.mood} <br> "${entry.quote}"</span>
+          <button class="deleteBtn" onclick="deleteMood(${index})">Delete</button>
+        `;
+        savedEntries.appendChild(div);
+      });
+    }
+
+    // Delete mood
+    function deleteMood(index) {
+      const savedMoods = JSON.parse(localStorage.getItem("moods")) || [];
+      savedMoods.splice(index, 1);
+      localStorage.setItem("moods", JSON.stringify(savedMoods));
+      displaySavedMoods();
+    }
+
+    // Load saved moods on page load
+    window.onload = displaySavedMoods;
+  </script>
+
+</body>
+</html>
